@@ -1,3 +1,4 @@
+import { DatabaseSync } from 'node:sqlite';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { migrate, openDatabase, type Database } from '../src/db/database.js';
 import { migrations } from '../src/db/migrations.js';
@@ -9,6 +10,17 @@ describe('migrations', () => {
     expect(migrate(db, migrations)).toBe(0);
     const versions = db.prepare('SELECT version FROM schema_migrations ORDER BY version').all();
     expect(versions.map((v) => v.version)).toEqual(migrations.map((m) => m.version));
+  });
+
+  it('upgrades a v1.0.0 database (schema 2) without losing clicks', () => {
+    const db = new DatabaseSync(':memory:');
+    migrate(db, migrations.slice(0, 2));
+    db.exec("INSERT INTO links (code, target_url, created_at) VALUES ('old', 'https://a.com', 'x')");
+    db.exec("INSERT INTO clicks (link_id, clicked_at) VALUES (1, '2026-01-01T00:00:00.000Z')");
+
+    expect(migrate(db, migrations)).toBe(migrations.length - 2);
+    const row = db.prepare('SELECT visitor_hash FROM clicks').get();
+    expect(row).toEqual({ visitor_hash: null });
   });
 
   it('rolls back a failing migration', () => {
