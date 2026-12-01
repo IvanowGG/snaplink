@@ -89,14 +89,19 @@ export class LinkService {
     if (!this.repo.delete(code)) throw notFound(`Link "${code}" not found`);
   }
 
-  /** Resolves a code for redirection, recording the click. Throws 404/410 as appropriate. */
-  resolve(code: string, click: { referrer: string | null; userAgent: string | null }): Link {
+  /**
+   * Resolves a code for redirection and records the click (unless `click` is null,
+   * e.g. for HEAD requests from link-preview bots). Throws 404/410 as appropriate.
+   */
+  resolve(code: string, click: { referrer: string | null; userAgent: string | null } | null): Link {
     const link = this.get(code);
     const now = this.now();
     if (link.expiresAt && new Date(link.expiresAt) <= now) {
       throw gone(`Link "${code}" has expired`);
     }
-    this.repo.recordClick(link.id, { ...click, clickedAt: now.toISOString() });
+    if (click) {
+      this.repo.recordClick(link.id, { ...click, clickedAt: now.toISOString() });
+    }
     return link;
   }
 

@@ -142,6 +142,14 @@ describe('GET /:code', () => {
     expect(link.json().clickCount).toBe(1);
   });
 
+  it('does not count HEAD requests as clicks', async () => {
+    await createLink({ url: 'https://example.com', alias: 'peek' });
+    const res = await app.inject({ method: 'HEAD', url: '/peek' });
+    expect(res.statusCode).toBe(302);
+    const link = await app.inject({ url: '/api/links/peek', headers: auth });
+    expect(link.json().clickCount).toBe(0);
+  });
+
   it('returns 404 for unknown codes', async () => {
     const res = await app.inject('/missing');
     expect(res.statusCode).toBe(404);

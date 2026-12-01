@@ -38,10 +38,15 @@ export const publicRoutes: FastifyPluginAsyncZod<PublicRoutesOptions> = async (a
       },
     },
     async (request, reply) => {
-      const link = service.resolve(request.params.code, {
-        referrer: referrerHost(request.headers.referer),
-        userAgent: request.headers['user-agent']?.slice(0, 512) ?? null,
-      });
+      // Fastify serves HEAD through this handler too; only real GETs count as clicks.
+      const click =
+        request.method === 'GET'
+          ? {
+              referrer: referrerHost(request.headers.referer),
+              userAgent: request.headers['user-agent']?.slice(0, 512) ?? null,
+            }
+          : null;
+      const link = service.resolve(request.params.code, click);
       return reply.header('cache-control', 'private, max-age=0, no-store').redirect(link.targetUrl, 302);
     },
   );
