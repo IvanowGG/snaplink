@@ -324,3 +324,55 @@ describe('GET /api/links/:code/qr', () => {
     expect((await app.inject({ url: '/api/links/nope/qr', headers: auth })).statusCode).toBe(404);
   });
 });
+
+describe('POST /api/links/bulk', () => {
+  it('creates links independently and reports per-item results', async () => {
+    await createLink({ url: 'https://example.com', alias: 'taken' });
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/links/bulk',
+      headers: auth,
+      payload: {
+        links: [
+          { url: 'https://one.example.com', alias: 'one' },
+          { url: 'https://two.example.com', alias: 'taken' },
+          { url: 'https://three.example.com', expiresIn: 60 },
+          { url: 'https://snap.test/self' },
+        ],
+      },
+    });
+
+    expect(res.statusCode).toBe(200);
+    const body = res.json();
+    expect(body).toMatchObject({ created: 2, failed: 2 });
+    expect(body.results.map((r: { ok: boolean }) => r.ok)).toEqual([true, false, true, false]);
+    expect(body.results[0].link).toMatchObject({ code: 'one', shortUrl: 'https://snap.test/one' });
+    expect(body.results[1].error).toEqual({ statusCode: 409, message: 'Alias "taken" is already taken' });
+    expect(body.results[3].error.statusCode).toBe(400);
+
+    const list = await app.inject({ url: '/api/links', headers: auth });
+    expect(list.json().total).toBe(3);
+  });
+
+  it('validates the batch as a whole', async () => {
+    const empty = await app.inject({ method: 'POST', url: '/api/links/bulk', headers: auth, payload: { links: [] } });
+    expect(empty.statusCode).toBe(400);
+
+    const tooMany = await app.inject({
+      method: 'POST',
+      url: '/api/links/bulk',
+      headers: auth,
+      payload: { links: Array.from({ length: 101 }, (_, i) => ({ url: `https://e.com/${i}` })) },
+    });
+    expect(tooMany.statusCode).toBe(400);
+
+    const badItem = await app.inject({
+      method: 'POST',
+      url: '/api/links/bulk',
+      headers: auth,
+      payload: { links: [{ url: 'https://ok.com' }, { url: 'nope' }] },
+    });
+    expect(badItem.statusCode).toBe(400);
+    expect(badItem.json().details[0].path).toBe('body.links.1.url');
+  });
+});

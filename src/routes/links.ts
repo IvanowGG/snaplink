@@ -3,8 +3,11 @@ import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import QRCode from 'qrcode';
 import { z } from 'zod';
 import type { Link } from '../repositories/links.js';
+import { HttpError } from '../lib/errors.js';
 import type { LinkService } from '../services/link-service.js';
 import {
+  bulkCreateBody,
+  bulkCreateResponse,
   codeParams,
   createLinkBody,
   errorResponse,
@@ -51,6 +54,35 @@ export const linkRoutes: FastifyPluginAsyncZod<LinkRoutesOptions> = async (app, 
     async (request, reply) => {
       const link = service.create(request.body);
       return reply.code(201).header('location', `/api/links/${encodeURIComponent(link.code)}`).send(view(link));
+    },
+  );
+
+  app.post(
+    '/links/bulk',
+    {
+      schema: {
+        tags: ['links'],
+        summary: 'Create up to 100 links in one request',
+        description:
+          'Each item is processed independently (not atomic). The response lists a result per input index.',
+        security,
+        body: bulkCreateBody,
+        response: { 200: bulkCreateResponse, 400: errorResponse, 401: errorResponse },
+      },
+    },
+    async (request) => {
+      const results = request.body.links.map((input, index) => {
+        try {
+          return { index, ok: true, link: view(service.create(input)) };
+        } catch (error) {
+          if (error instanceof HttpError) {
+            return { index, ok: false, error: { statusCode: error.statusCode, message: error.message } };
+          }
+          throw error;
+        }
+      });
+      const created = results.filter((r) => r.ok).length;
+      return { created, failed: results.length - created, results };
     },
   );
 

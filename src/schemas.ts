@@ -34,6 +34,12 @@ export const createLinkBody = z
     path: ['expiresIn'],
   });
 
+export const BULK_LIMIT = 100;
+
+export const bulkCreateBody = z.object({
+  links: z.array(createLinkBody).min(1).max(BULK_LIMIT).describe(`1-${BULK_LIMIT} links to create`),
+});
+
 export const updateLinkBody = z
   .object({
     url: httpUrl.optional(),
@@ -68,6 +74,19 @@ export const linkResponse = z
     clickCount: z.number().int(),
   })
   .meta({ id: 'Link' });
+
+export const bulkCreateResponse = z.object({
+  created: z.number().int(),
+  failed: z.number().int(),
+  results: z.array(
+    z.object({
+      index: z.number().int(),
+      ok: z.boolean(),
+      link: linkResponse.optional(),
+      error: z.object({ statusCode: z.number().int(), message: z.string() }).optional(),
+    }),
+  ),
+});
 
 export const linkListResponse = z.object({
   items: z.array(linkResponse),
