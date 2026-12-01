@@ -17,6 +17,8 @@ export default tseslint.config(
     rules: {
       '@typescript-eslint/consistent-type-imports': 'error',
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+      // Fastify plugins and handlers are idiomatically async even without awaits.
+      '@typescript-eslint/require-await': 'off',
     },
   },
   {
