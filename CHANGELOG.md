@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - REST API to create, list, read, update and delete short links (`/api/links`).
 - Random base62 short codes and custom aliases with reserved-path protection.
 - Absolute (`expiresAt`) and relative (`expiresIn`) link expiry; expired links return `410 Gone`.
-- `GET /:code` redirect that records clicks with referrer hostname and user agent.
+- `GET /:code` redirect that records clicks with referrer hostname and user agent (`HEAD` requests are not counted).
 - Click analytics endpoint with totals, top referrers and zero-filled daily buckets.
 - API-key authentication via `X-API-Key` or `Authorization: Bearer`, compared in constant time.
 - Per-IP rate limiting with `Retry-After`, configurable limit and window.
