@@ -20,7 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Per-IP rate limiting with `Retry-After`, configurable limit and window.
 - OpenAPI 3.1 document generated from Zod schemas, Swagger UI at `/docs`.
 - SQLite storage through `node:sqlite` with transactional, versioned migrations.
-- Zod-validated environment configuration.
+- Zod-validated environment configuration and `npm run setup`, which writes `.env` with a generated API key.
 - Health check endpoint, structured logging and graceful shutdown.
 - Multi-stage, non-root Docker image and docker-compose file.
 - GitHub Actions for CI (lint, typecheck, tests, Docker build) and tagged releases with a GHCR image.
