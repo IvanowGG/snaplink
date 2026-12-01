@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { generateCode, isReservedCode } from '../lib/codes.js';
 import { badRequest, conflict, gone, notFound } from '../lib/errors.js';
 import type { Link, LinkRepository, LinkStats } from '../repositories/links.js';
@@ -93,14 +94,22 @@ export class LinkService {
    * Resolves a code for redirection and records the click (unless `click` is null,
    * e.g. for HEAD requests from link-preview bots). Throws 404/410 as appropriate.
    */
-  resolve(code: string, click: { referrer: string | null; userAgent: string | null } | null): Link {
+  resolve(
+    code: string,
+    click: { referrer: string | null; userAgent: string | null; ip?: string | null } | null,
+  ): Link {
     const link = this.get(code);
     const now = this.now();
     if (link.expiresAt && new Date(link.expiresAt) <= now) {
       throw gone(`Link "${code}" has expired`);
     }
     if (click) {
-      this.repo.recordClick(link.id, { ...click, clickedAt: now.toISOString() });
+      this.repo.recordClick(link.id, {
+        referrer: click.referrer,
+        userAgent: click.userAgent,
+        clickedAt: now.toISOString(),
+        visitorHash: click.ip ? visitorHash(click.ip, click.userAgent, now) : null,
+      });
     }
     return link;
   }
@@ -128,6 +137,15 @@ export class LinkService {
       throw badRequest('Cannot shorten a URL that points to this service');
     }
   }
+}
+
+/**
+ * Privacy-friendly visitor id: a truncated SHA-256 of the UTC day, IP and user agent.
+ * Raw IPs are never stored, and ids cannot be linked across days.
+ */
+export function visitorHash(ip: string, userAgent: string | null, now: Date): string {
+  const day = now.toISOString().slice(0, 10);
+  return createHash('sha256').update(`${day}|${ip}|${userAgent ?? ''}`).digest('hex').slice(0, 16);
 }
 
 /** Normalises a Referer header to its hostname, or null when absent/invalid. */

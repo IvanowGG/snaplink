@@ -80,9 +80,10 @@ export const statsResponse = z
   .object({
     code: z.string(),
     totalClicks: z.number().int(),
+    uniqueVisitors: z.number().int().describe('Sum of daily unique visitors (anonymous, rotates daily)'),
     lastClickAt: z.string().nullable(),
     referrers: z.array(z.object({ referrer: z.string(), clicks: z.number().int() })),
-    daily: z.array(z.object({ date: z.string(), clicks: z.number().int() })),
+    daily: z.array(z.object({ date: z.string(), clicks: z.number().int(), visitors: z.number().int() })),
   })
   .meta({ id: 'LinkStats' });
 

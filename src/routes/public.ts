@@ -44,6 +44,7 @@ export const publicRoutes: FastifyPluginAsyncZod<PublicRoutesOptions> = async (a
           ? {
               referrer: referrerHost(request.headers.referer),
               userAgent: request.headers['user-agent']?.slice(0, 512) ?? null,
+              ip: request.ip,
             }
           : null;
       const link = service.resolve(request.params.code, click);

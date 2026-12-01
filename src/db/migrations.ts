@@ -37,4 +37,11 @@ export const migrations: readonly Migration[] = [
       CREATE INDEX idx_clicks_link_time ON clicks(link_id, clicked_at);
     `,
   },
+  {
+    version: 3,
+    name: 'add_click_visitor_hash',
+    sql: `
+      ALTER TABLE clicks ADD COLUMN visitor_hash TEXT;
+    `,
+  },
 ];

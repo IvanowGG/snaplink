@@ -33,13 +33,17 @@ export interface ClickInput {
   referrer: string | null;
   userAgent: string | null;
   clickedAt: string;
+  /** Anonymous per-day visitor fingerprint (see LinkService), or null. */
+  visitorHash?: string | null;
 }
 
 export interface LinkStats {
   totalClicks: number;
+  /** Sum of daily unique visitors (visitor ids rotate every UTC day). */
+  uniqueVisitors: number;
   lastClickAt: string | null;
   referrers: { referrer: string; clicks: number }[];
-  daily: { date: string; clicks: number }[];
+  daily: { date: string; clicks: number; visitors: number }[];
 }
 
 const toLink = (row: LinkRow): Link => ({
@@ -117,9 +121,10 @@ export class LinkRepository {
     try {
       this.db
         .prepare(
-          'INSERT INTO clicks (link_id, clicked_at, referrer, user_agent) VALUES (?, ?, ?, ?)',
+          `INSERT INTO clicks (link_id, clicked_at, referrer, user_agent, visitor_hash)
+           VALUES (?, ?, ?, ?, ?)`,
         )
-        .run(linkId, click.clickedAt, click.referrer, click.userAgent);
+        .run(linkId, click.clickedAt, click.referrer, click.userAgent, click.visitorHash ?? null);
       this.db.prepare('UPDATE links SET click_count = click_count + 1 WHERE id = ?').run(linkId);
       this.db.exec('COMMIT');
     } catch (error) {
@@ -134,8 +139,12 @@ export class LinkRepository {
    */
   stats(linkId: number, days: number, now = new Date()): LinkStats {
     const totals = this.db
-      .prepare('SELECT COUNT(*) AS total, MAX(clicked_at) AS last FROM clicks WHERE link_id = ?')
-      .get(linkId) as { total: number; last: string | null };
+      .prepare(
+        `SELECT COUNT(*) AS total, MAX(clicked_at) AS last,
+                COUNT(DISTINCT visitor_hash) AS visitors
+         FROM clicks WHERE link_id = ?`,
+      )
+      .get(linkId) as { total: number; last: string | null; visitors: number };
 
     const referrers = this.db
       .prepare(
@@ -153,23 +162,26 @@ export class LinkRepository {
 
     const buckets = this.db
       .prepare(
-        `SELECT substr(clicked_at, 1, 10) AS date, COUNT(*) AS clicks
+        `SELECT substr(clicked_at, 1, 10) AS date, COUNT(*) AS clicks,
+                COUNT(DISTINCT visitor_hash) AS visitors
          FROM clicks WHERE link_id = ? AND clicked_at >= ?
          GROUP BY date`,
       )
-      .all(linkId, start.toISOString()) as unknown as { date: string; clicks: number }[];
-    const byDate = new Map(buckets.map((b) => [b.date, b.clicks]));
+      .all(linkId, start.toISOString()) as unknown as { date: string; clicks: number; visitors: number }[];
+    const byDate = new Map(buckets.map((b) => [b.date, b]));
 
-    const daily: { date: string; clicks: number }[] = [];
+    const daily: LinkStats['daily'] = [];
     for (let i = 0; i < days; i++) {
       const day = new Date(start);
       day.setUTCDate(start.getUTCDate() + i);
       const date = day.toISOString().slice(0, 10);
-      daily.push({ date, clicks: byDate.get(date) ?? 0 });
+      const bucket = byDate.get(date);
+      daily.push({ date, clicks: bucket?.clicks ?? 0, visitors: bucket?.visitors ?? 0 });
     }
 
     return {
       totalClicks: totals.total,
+      uniqueVisitors: totals.visitors,
       lastClickAt: totals.last,
       referrers: referrers.map((r) => ({ referrer: r.referrer, clicks: r.clicks })),
       daily,
