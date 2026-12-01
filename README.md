@@ -1,12 +1,20 @@
-# snaplink
+<div align="center">
+
+# 🔗 snaplink
+
+**A production-style URL shortener API: custom aliases, expiring links, click analytics,<br>API-key auth, rate limiting and OpenAPI docs, in one small Docker image.**
 
 [![CI](https://github.com/OWNER/snaplink/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/snaplink/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/OWNER/snaplink?sort=semver)](https://github.com/OWNER/snaplink/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Node](https://img.shields.io/badge/node-%3E%3D22.13-339933?logo=node.js&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
+![Fastify](https://img.shields.io/badge/Fastify-5-000000?logo=fastify&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
 
-**A production-style URL shortener API: custom aliases, expiring links, click analytics, API-key auth, rate limiting and OpenAPI docs, in one small Docker image.**
+<img src="docs/screenshots/terminal-demo.png" alt="Creating a short link, following it and reading its click analytics with curl" width="820">
+
+</div>
 
 Built with Fastify 5, TypeScript (strict), Zod 4 and the SQLite driver built into Node (`node:sqlite`), so there are no native modules to compile.
 
@@ -127,6 +135,12 @@ curl -s "http://localhost:3000/api/links/github/stats?days=2" -H "X-API-Key: $KE
   "details": [{ "path": "body.url", "message": "Must be an absolute http(s) URL" }]
 }
 ```
+
+## Screenshots
+
+| Swagger UI at `/docs` | curl walkthrough |
+| --- | --- |
+| <img src="docs/screenshots/swagger-ui.png" alt="Swagger UI listing the snaplink endpoints" width="420"> | <img src="docs/screenshots/terminal-demo.png" alt="Terminal session against snaplink" width="420"> |
 
 ## API reference
 
