@@ -284,3 +284,31 @@ describe('OpenAPI', () => {
     expect(ui.headers['content-type']).toContain('text/html');
   });
 });
+
+describe('GET /api/links/:code/qr', () => {
+  it('returns an SVG QR code by default', async () => {
+    await createLink({ url: 'https://example.com', alias: 'qr-me' });
+    const res = await app.inject({ url: '/api/links/qr-me/qr', headers: auth });
+    expect(res.statusCode).toBe(200);
+    expect(res.headers['content-type']).toContain('image/svg+xml');
+    expect(res.body).toMatch(/^<svg[^>]*xmlns="http:\/\/www.w3.org\/2000\/svg"/);
+  });
+
+  it('returns a PNG of the requested size', async () => {
+    await createLink({ url: 'https://example.com', alias: 'qr-png' });
+    const res = await app.inject({ url: '/api/links/qr-png/qr?format=png&size=256', headers: auth });
+    expect(res.statusCode).toBe(200);
+    expect(res.headers['content-type']).toBe('image/png');
+    const png = res.rawPayload;
+    expect(png.subarray(1, 4).toString('ascii')).toBe('PNG');
+    expect(png.readUInt32BE(16)).toBe(256); // IHDR width
+  });
+
+  it('validates parameters, requires auth and 404s for unknown links', async () => {
+    await createLink({ url: 'https://example.com', alias: 'qr-x' });
+    expect((await app.inject({ url: '/api/links/qr-x/qr?format=gif', headers: auth })).statusCode).toBe(400);
+    expect((await app.inject({ url: '/api/links/qr-x/qr?size=10', headers: auth })).statusCode).toBe(400);
+    expect((await app.inject('/api/links/qr-x/qr')).statusCode).toBe(401);
+    expect((await app.inject({ url: '/api/links/nope/qr', headers: auth })).statusCode).toBe(404);
+  });
+});
