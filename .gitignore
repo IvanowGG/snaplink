@@ -1,0 +1,32 @@
+# dependencies & build output
+node_modules/
+dist/
+coverage/
+bin/
+obj/
+
+# data & secrets
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+data/
+.env
+.env.*
+!.env.example
+
+# logs & OS
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# AI tooling (never commit)
+.claude/
+CLAUDE.md
+AGENTS.md
+.iway/
+*.skill
+skills/
+.cursor/
