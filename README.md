@@ -4,8 +4,8 @@
 
 **A production-style URL shortener API: custom aliases, expiring links, click analytics,<br>API-key auth, rate limiting and OpenAPI docs, in one small Docker image.**
 
-[![CI](https://github.com/OWNER/snaplink/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/snaplink/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/OWNER/snaplink?sort=semver)](https://github.com/OWNER/snaplink/releases)
+[![CI](https://github.com/IvanowGG/snaplink/actions/workflows/ci.yml/badge.svg)](https://github.com/IvanowGG/snaplink/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/IvanowGG/snaplink?sort=semver)](https://github.com/IvanowGG/snaplink/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Node](https://img.shields.io/badge/node-%3E%3D22.13-339933?logo=node.js&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
@@ -37,7 +37,7 @@ Built with Fastify 5, TypeScript (strict), Zod 4 and the SQLite driver built int
 ### Docker (recommended)
 
 ```bash
-git clone https://github.com/OWNER/snaplink.git && cd snaplink
+git clone https://github.com/IvanowGG/snaplink.git && cd snaplink
 npm run setup            # asks for port + base URL, generates an API key, writes .env
 docker compose up -d --build
 ```
@@ -47,7 +47,7 @@ Then open <http://localhost:3000/docs>. `npm run setup` only needs Node; without
 Or use the published image:
 
 ```bash
-docker run -d -p 3000:3000 -e API_KEYS=my-secret-key -v snaplink-data:/data ghcr.io/OWNER/snaplink:latest
+docker run -d -p 3000:3000 -e API_KEYS=my-secret-key -v snaplink-data:/data ghcr.io/ivanowgg/snaplink:latest
 ```
 
 ### Local (Node 22.13+)

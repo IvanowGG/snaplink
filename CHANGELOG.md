@@ -43,7 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Multi-stage, non-root Docker image and docker-compose file.
 - GitHub Actions for CI (lint, typecheck, tests, Docker build) and tagged releases with a GHCR image.
 
-[Unreleased]: https://github.com/OWNER/snaplink/compare/v1.2.0...HEAD
-[1.2.0]: https://github.com/OWNER/snaplink/compare/v1.1.0...v1.2.0
-[1.1.0]: https://github.com/OWNER/snaplink/compare/v1.0.0...v1.1.0
-[1.0.0]: https://github.com/OWNER/snaplink/releases/tag/v1.0.0
+[Unreleased]: https://github.com/IvanowGG/snaplink/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/IvanowGG/snaplink/compare/v1.1.0...v1.2.0
+[1.1.0]: https://github.com/IvanowGG/snaplink/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/IvanowGG/snaplink/releases/tag/v1.0.0
