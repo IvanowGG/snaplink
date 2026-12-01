@@ -1,0 +1,21 @@
+services:
+  snaplink:
+    build: .
+    image: snaplink:local
+    ports:
+      - "3000:3000"
+    environment:
+      BASE_URL: ${BASE_URL:-http://localhost:3000}
+      API_KEYS: ${API_KEYS:?Set API_KEYS in .env or the environment}
+      RATE_LIMIT_MAX: ${RATE_LIMIT_MAX:-100}
+      RATE_LIMIT_WINDOW: ${RATE_LIMIT_WINDOW:-1 minute}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    volumes:
+      - snaplink-data:/data
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+
+volumes:
+  snaplink-data:

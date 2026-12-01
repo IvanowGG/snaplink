@@ -1,0 +1,13 @@
+node_modules
+dist
+coverage
+data
+.git
+.github
+.env
+*.db
+*.log
+test
+.claude
+CLAUDE.md
+AGENTS.md
