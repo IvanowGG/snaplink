@@ -32,14 +32,15 @@ Built with Fastify 5, TypeScript (strict), Zod 4 and the SQLite driver built int
 
 ## Quick start
 
-### Docker
+### Docker (recommended)
 
 ```bash
 git clone https://github.com/OWNER/snaplink.git && cd snaplink
-echo "API_KEYS=$(openssl rand -hex 24)" > .env
+npm run setup            # asks for port + base URL, generates an API key, writes .env
 docker compose up -d --build
-curl http://localhost:3000/health
 ```
+
+Then open <http://localhost:3000/docs>. `npm run setup` only needs Node; without Node, copy `.env.example` to `.env` and set `API_KEYS` yourself.
 
 Or use the published image:
 
