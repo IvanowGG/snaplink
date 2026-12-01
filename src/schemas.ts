@@ -52,6 +52,12 @@ export const statsQuery = z.object({
   days: z.coerce.number().int().min(1).max(365).default(30),
 });
 
+export const qrQuery = z.object({
+  format: z.enum(['svg', 'png']).default('svg'),
+  size: z.coerce.number().int().min(64).max(2048).default(512).describe('Width in pixels (PNG only)'),
+  margin: z.coerce.number().int().min(0).max(16).default(2).describe('Quiet zone in modules'),
+});
+
 export const linkResponse = z
   .object({
     code: z.string(),

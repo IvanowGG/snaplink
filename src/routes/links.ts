@@ -1,5 +1,6 @@
 import type { preHandlerAsyncHookHandler } from 'fastify';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
+import QRCode from 'qrcode';
 import { z } from 'zod';
 import type { Link } from '../repositories/links.js';
 import type { LinkService } from '../services/link-service.js';
@@ -10,6 +11,7 @@ import {
   linkListResponse,
   linkResponse,
   listQuery,
+  qrQuery,
   statsQuery,
   statsResponse,
   updateLinkBody,
@@ -113,6 +115,36 @@ export const linkRoutes: FastifyPluginAsyncZod<LinkRoutesOptions> = async (app, 
     async (request, reply) => {
       service.delete(request.params.code);
       return reply.code(204).send(null);
+    },
+  );
+
+  app.get(
+    '/links/:code/qr',
+    {
+      schema: {
+        tags: ['links'],
+        summary: 'QR code for the short URL (SVG or PNG)',
+        security,
+        params: codeParams,
+        querystring: qrQuery,
+        response: {
+          200: z.any().describe('image/svg+xml or image/png'),
+          401: errorResponse,
+          404: errorResponse,
+        },
+      },
+    },
+    async (request, reply) => {
+      const link = service.get(request.params.code);
+      const url = service.shortUrl(link.code);
+      const { format, size, margin } = request.query;
+      void reply.header('cache-control', 'public, max-age=86400');
+      if (format === 'png') {
+        const png = await QRCode.toBuffer(url, { type: 'png', width: size, margin, errorCorrectionLevel: 'M' });
+        return reply.type('image/png').send(png);
+      }
+      const svg = await QRCode.toString(url, { type: 'svg', margin, errorCorrectionLevel: 'M' });
+      return reply.type('image/svg+xml; charset=utf-8').send(svg);
     },
   );
 
