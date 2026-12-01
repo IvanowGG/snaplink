@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-01
+
+### Added
+
+- `GET /api/links/:code/qr` returns a QR code for the short URL as SVG or PNG (`size`, `margin` options).
+- Click stats now include `uniqueVisitors` and per-day `visitors`, based on an anonymous, daily-rotating hash of IP and user agent. Raw IPs are never stored.
+- Migration 3 adds `clicks.visitor_hash`. Existing databases upgrade automatically on startup.
+
 ## [1.0.0] - 2026-12-01
 
 ### Added
@@ -25,5 +33,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Multi-stage, non-root Docker image and docker-compose file.
 - GitHub Actions for CI (lint, typecheck, tests, Docker build) and tagged releases with a GHCR image.
 
-[Unreleased]: https://github.com/OWNER/snaplink/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/OWNER/snaplink/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/OWNER/snaplink/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/OWNER/snaplink/releases/tag/v1.0.0

@@ -22,7 +22,8 @@ Built with Fastify 5, TypeScript (strict), Zod 4 and the SQLite driver built int
 
 - **Short links**: random base62 codes or custom aliases (`/launch-2026`), reserved-path protection, and a guard against shortening the service's own URLs.
 - **Expiry**: absolute (`expiresAt`) or relative (`expiresIn` seconds). Expired links answer `410 Gone`.
-- **Click analytics**: total clicks, last click, top referrers (by hostname) and per-day buckets with zero-filled gaps.
+- **Click analytics**: total clicks, **unique visitors**, last click, top referrers (by hostname) and per-day buckets with zero-filled gaps. Visitors are counted with a daily-rotating SHA-256 fingerprint, so raw IPs are never stored.
+- **QR codes** for every short link, as SVG or PNG in any size from 64 to 2048 px.
 - **Management API**: create, list (paginated), read, update and delete links, protected by API keys (`X-API-Key` or `Authorization: Bearer`). Keys are compared in constant time.
 - **Rate limiting** per client IP (`429` + `Retry-After`), with a configurable limit and window. `/health` is never limited.
 - **OpenAPI 3.1** generated from the Zod schemas, with Swagger UI at `/docs`.
@@ -117,14 +118,23 @@ curl -s "http://localhost:3000/api/links/github/stats?days=2" -H "X-API-Key: $KE
 {
   "code": "github",
   "totalClicks": 1,
+  "uniqueVisitors": 1,
   "lastClickAt": "2026-12-01T02:18:21.571Z",
   "referrers": [{ "referrer": "news.ycombinator.com", "clicks": 1 }],
   "daily": [
-    { "date": "2026-11-30", "clicks": 0 },
-    { "date": "2026-12-01", "clicks": 1 }
+    { "date": "2026-11-30", "clicks": 0, "visitors": 0 },
+    { "date": "2026-12-01", "clicks": 1, "visitors": 1 }
   ]
 }
 ```
+
+**Get a QR code**
+
+```bash
+curl "http://localhost:3000/api/links/github/qr?format=png&size=512" -H "X-API-Key: $KEY" -o github.png
+```
+
+`format` is `svg` (default) or `png`; `size` (64-2048 px, PNG only) and `margin` (quiet-zone modules) are optional.
 
 **Errors** always have the same shape:
 
@@ -139,9 +149,9 @@ curl -s "http://localhost:3000/api/links/github/stats?days=2" -H "X-API-Key: $KE
 
 ## Screenshots
 
-| Swagger UI at `/docs` | curl walkthrough |
-| --- | --- |
-| <img src="docs/screenshots/swagger-ui.png" alt="Swagger UI listing the snaplink endpoints" width="420"> | <img src="docs/screenshots/terminal-demo.png" alt="Terminal session against snaplink" width="420"> |
+| Swagger UI at `/docs` | curl walkthrough | QR code endpoint |
+| --- | --- | --- |
+| <img src="docs/screenshots/swagger-ui.png" alt="Swagger UI listing the snaplink endpoints" width="300"> | <img src="docs/screenshots/terminal-demo.png" alt="Terminal session against snaplink" width="300"> | <img src="docs/screenshots/qr-code.png" alt="QR code generated for a short link" width="300"> |
 
 ## API reference
 
@@ -154,7 +164,8 @@ Interactive docs: **`/docs`** (Swagger UI). Raw spec: **`/docs/json`**.
 | `GET` | `/api/links/:code` | key | Get one link. |
 | `PATCH` | `/api/links/:code` | key | Change `url` and/or `expiresAt` (`null` removes the expiry). |
 | `DELETE` | `/api/links/:code` | key | Delete a link and its click history (`204`). |
-| `GET` | `/api/links/:code/stats?days=30` | key | Totals, top 10 referrers, and daily buckets for the last 1-365 days (UTC). |
+| `GET` | `/api/links/:code/stats?days=30` | key | Totals, unique visitors, top 10 referrers, and daily buckets for the last 1-365 days (UTC). |
+| `GET` | `/api/links/:code/qr?format=svg\|png&size=512` | key | QR code that encodes the short URL. |
 | `GET` | `/:code` | none | `302` redirect and record a click. `404` if unknown, `410` if expired. |
 | `GET` | `/health` | none | Liveness and database check. |
 
@@ -213,7 +224,8 @@ test/                      # Vitest suites
 
 - [ ] Per-key scopes (read-only keys) and key rotation endpoint
 - [ ] Country and device breakdowns in stats
-- [ ] QR code endpoint for each short link
+- [x] QR code endpoint for each short link (v1.1.0)
+- [x] Unique visitor counts (v1.1.0)
 - [ ] Optional Redis store for rate limiting across replicas
 - [ ] Bulk link creation
 
