@@ -23,6 +23,7 @@ Built with Fastify 5, TypeScript (strict), Zod 4 and the SQLite driver built int
 - **Short links**: random base62 codes or custom aliases (`/launch-2026`), reserved-path protection, and a guard against shortening the service's own URLs.
 - **Expiry**: absolute (`expiresAt`) or relative (`expiresIn` seconds). Expired links answer `410 Gone`.
 - **Click analytics**: total clicks, **unique visitors**, last click, top referrers (by hostname) and per-day buckets with zero-filled gaps. Visitors are counted with a daily-rotating SHA-256 fingerprint, so raw IPs are never stored.
+- **Bulk creation** of up to 100 links per request, with a result for each item.
 - **QR codes** for every short link, as SVG or PNG in any size from 64 to 2048 px.
 - **Management API**: create, list (paginated), read, update and delete links, protected by API keys (`X-API-Key` or `Authorization: Bearer`). Keys are compared in constant time.
 - **Rate limiting** per client IP (`429` + `Retry-After`), with a configurable limit and window. `/health` is never limited.
@@ -160,6 +161,7 @@ Interactive docs: **`/docs`** (Swagger UI). Raw spec: **`/docs/json`**.
 | Method | Path | Auth | Description |
 | --- | --- | --- | --- |
 | `POST` | `/api/links` | key | Create a link. Body: `url`, optional `alias`, `expiresAt` or `expiresIn`. Returns `201` and a `Location` header. |
+| `POST` | `/api/links/bulk` | key | Create up to 100 links (`{"links":[...]}`). Items are independent; the response has `created`, `failed` and a per-index `results` array. |
 | `GET` | `/api/links?limit=20&offset=0` | key | List links, newest first, with `total`. |
 | `GET` | `/api/links/:code` | key | Get one link. |
 | `PATCH` | `/api/links/:code` | key | Change `url` and/or `expiresAt` (`null` removes the expiry). |
@@ -227,7 +229,7 @@ test/                      # Vitest suites
 - [x] QR code endpoint for each short link (v1.1.0)
 - [x] Unique visitor counts (v1.1.0)
 - [ ] Optional Redis store for rate limiting across replicas
-- [ ] Bulk link creation
+- [x] Bulk link creation (v1.2.0)
 
 ## Contributing
 

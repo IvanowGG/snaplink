@@ -21,7 +21,7 @@ describe('GET /health', () => {
   it('reports ok without auth', async () => {
     const res = await app.inject('/health');
     expect(res.statusCode).toBe(200);
-    expect(res.json()).toMatchObject({ status: 'ok', database: 'ok', version: '1.1.0' });
+    expect(res.json()).toMatchObject({ status: 'ok', database: 'ok', version: '1.2.0' });
   });
 });
 

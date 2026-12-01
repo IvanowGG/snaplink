@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-01
+
+### Added
+
+- `POST /api/links/bulk` creates up to 100 links in one request. Each item succeeds or fails on its own (for example, `409` for a taken alias), and the response reports a result per index.
+
+### Changed
+
+- Release workflow: release-notes step passes actionlint/shellcheck cleanly.
+
 ## [1.1.0] - 2026-12-01
 
 ### Added
@@ -33,6 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Multi-stage, non-root Docker image and docker-compose file.
 - GitHub Actions for CI (lint, typecheck, tests, Docker build) and tagged releases with a GHCR image.
 
-[Unreleased]: https://github.com/OWNER/snaplink/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/OWNER/snaplink/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/OWNER/snaplink/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/OWNER/snaplink/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/OWNER/snaplink/releases/tag/v1.0.0
