@@ -16,7 +16,7 @@ describe('migrations', () => {
     const broken = [...migrations, { version: 99, name: 'broken', sql: 'CREATE TABLE oops (' }];
     expect(() => migrate(db, broken)).toThrow(/Migration 99/);
     const row = db.prepare('SELECT MAX(version) AS v FROM schema_migrations').get();
-    expect(row?.v).toBe(2);
+    expect(row?.v).toBe(migrations.length);
   });
 });
 
@@ -68,6 +68,25 @@ describe('LinkRepository', () => {
     expect(row?.n).toBe(0);
   });
 
+  it('counts distinct visitor hashes per day', () => {
+    const link = repo.create({ code: 'uniq', targetUrl: 'https://a.com', expiresAt: null });
+    const clicks: [string, string][] = [
+      ['2026-03-10T08:00:00.000Z', 'aaa'],
+      ['2026-03-10T09:00:00.000Z', 'aaa'],
+      ['2026-03-10T10:00:00.000Z', 'bbb'],
+      ['2026-03-11T08:00:00.000Z', 'ccc'],
+    ];
+    for (const [clickedAt, visitorHash] of clicks) {
+      repo.recordClick(link.id, { clickedAt, referrer: null, userAgent: null, visitorHash });
+    }
+    const stats = repo.stats(link.id, 2, new Date('2026-03-11T12:00:00.000Z'));
+    expect(stats.uniqueVisitors).toBe(3);
+    expect(stats.daily).toEqual([
+      { date: '2026-03-10', clicks: 3, visitors: 2 },
+      { date: '2026-03-11', clicks: 1, visitors: 1 },
+    ]);
+  });
+
   it('aggregates click statistics into referrers and day buckets', () => {
     const link = repo.create({ code: 'stat', targetUrl: 'https://a.com', expiresAt: null });
     const now = new Date('2026-03-10T12:00:00.000Z');
@@ -87,10 +106,11 @@ describe('LinkRepository', () => {
     expect(stats.referrers[0]).toEqual({ referrer: 'news.ycombinator.com', clicks: 2 });
     expect(stats.referrers).toContainEqual({ referrer: 'direct', clicks: 1 });
     expect(stats.daily).toEqual([
-      { date: '2026-03-08', clicks: 0 },
-      { date: '2026-03-09', clicks: 1 },
-      { date: '2026-03-10', clicks: 2 },
+      { date: '2026-03-08', clicks: 0, visitors: 0 },
+      { date: '2026-03-09', clicks: 1, visitors: 0 },
+      { date: '2026-03-10', clicks: 2, visitors: 0 },
     ]);
+    expect(stats.uniqueVisitors).toBe(0);
     expect(repo.findByCode('stat')?.clickCount).toBe(4);
   });
 });

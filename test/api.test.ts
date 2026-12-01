@@ -243,17 +243,29 @@ describe('GET /api/links/:code/stats', () => {
     expect(res.json()).toEqual({
       code: 'stats',
       totalClicks: 3,
+      uniqueVisitors: 2,
       lastClickAt: '2026-06-16T09:00:00.000Z',
       referrers: [
         { referrer: 'twitter.com', clicks: 2 },
         { referrer: 'direct', clicks: 1 },
       ],
       daily: [
-        { date: '2026-06-14', clicks: 0 },
-        { date: '2026-06-15', clicks: 2 },
-        { date: '2026-06-16', clicks: 1 },
+        { date: '2026-06-14', clicks: 0, visitors: 0 },
+        { date: '2026-06-15', clicks: 2, visitors: 1 },
+        { date: '2026-06-16', clicks: 1, visitors: 1 },
       ],
     });
+  });
+
+  it('counts different IPs and user agents as different visitors', async () => {
+    await createLink({ url: 'https://example.com', alias: 'uniq' });
+    await app.inject({ url: '/uniq', remoteAddress: '10.0.0.1', headers: { 'user-agent': 'A' } });
+    await app.inject({ url: '/uniq', remoteAddress: '10.0.0.1', headers: { 'user-agent': 'A' } });
+    await app.inject({ url: '/uniq', remoteAddress: '10.0.0.1', headers: { 'user-agent': 'B' } });
+    await app.inject({ url: '/uniq', remoteAddress: '10.0.0.2', headers: { 'user-agent': 'A' } });
+
+    const res = await app.inject({ url: '/api/links/uniq/stats?days=1', headers: auth });
+    expect(res.json()).toMatchObject({ totalClicks: 4, uniqueVisitors: 3 });
   });
 
   it('returns 404 for unknown links', async () => {
